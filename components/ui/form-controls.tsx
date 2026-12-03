@@ -5,6 +5,7 @@ import * as Select from "@radix-ui/react-select";
 import { CalendarDays, Check, ChevronDown, ChevronUp } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useId, useState, type ReactNode, type Ref } from "react";
+import { TriggerContent } from "@/components/ui/field-trigger-content";
 import { formatDate } from "@/lib/site";
 
 const SearchCalendar = dynamic(() => import("@/components/search-calendar"), {
@@ -16,6 +17,7 @@ type FieldProps = {
   label: string;
   name: string;
   defaultValue?: string;
+  defaultOpen?: boolean;
   value?: string;
   onValueChange?: (value: string) => void;
   controlRef?: Ref<HTMLButtonElement>;
@@ -39,26 +41,12 @@ function Field({ id, label, heroIcon, error, children }: {
   );
 }
 
-function TriggerContent({ label, id, heroIcon, leading, children }: {
-  label: string; id: string; heroIcon?: ReactNode; leading?: ReactNode; children: ReactNode;
-}) {
-  return <>
-    {heroIcon && <span className="search-field-icon">{heroIcon}</span>}
-    {leading}
-    <span className={heroIcon ? "search-field-copy" : "form-control-copy"}>
-      {heroIcon && <span className="search-field-label" id={id + "-label"}>{label}</span>}
-      <span className={heroIcon ? "search-field-value" : "form-control-value"}>{children}</span>
-    </span>
-    <ChevronDown className="search-field-chevron" size={16} aria-hidden="true" />
-  </>;
-}
-
 export function SelectField({ options, ...props }: FieldProps & { options: SelectOption[] }) {
   const initial = props.defaultValue ?? options[0]?.value ?? "";
   return <SelectPicker key={initial} {...props} initial={initial} options={options} />;
 }
 
-function SelectPicker({ options, initial, name, label, heroIcon, value, onValueChange, controlRef, onBlur, error }: {
+function SelectPicker({ options, initial, name, label, heroIcon, value, onValueChange, controlRef, onBlur, error, defaultOpen }: {
   options: SelectOption[]; initial: string;
 } & FieldProps) {
   const id = useId();
@@ -68,7 +56,7 @@ function SelectPicker({ options, initial, name, label, heroIcon, value, onValueC
 
   return (
     <Field id={id} label={label} heroIcon={heroIcon} error={error}>
-      <Select.Root value={":" + current} onValueChange={(encoded) => {
+      <Select.Root defaultOpen={defaultOpen} value={":" + current} onValueChange={(encoded) => {
         const next = encoded.slice(1);
         setSelected(next);
         onValueChange?.(next);
@@ -104,11 +92,11 @@ export function DateField({ defaultValue = "", ...props }: FieldProps & { today?
   return <DatePicker key={defaultValue} {...props} defaultValue={defaultValue} />;
 }
 
-function DatePicker({ today, placeholder = "Any date", defaultValue = "", name, label, heroIcon, value, onValueChange, controlRef, onBlur, error }: FieldProps & {
+function DatePicker({ today, placeholder = "Any date", defaultValue = "", defaultOpen = false, name, label, heroIcon, value, onValueChange, controlRef, onBlur, error }: FieldProps & {
   today?: string; placeholder?: string;
 }) {
   const id = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [selected, setSelected] = useState(defaultValue);
   const current = value ?? selected;
 
