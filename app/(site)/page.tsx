@@ -7,7 +7,7 @@ import { JournalCards } from "@/components/journal-cards";
 import { HeroSearch } from "@/components/hero-search";
 import { Button } from "@/components/ui/button";
 import { database } from "@/db";
-import { featuredHomes } from "@/lib/catalogue";
+import { findHomes } from "@/lib/catalogue";
 import { journal } from "@/lib/editorial";
 import { comparePath, dubaiToday } from "@/lib/site";
 
@@ -36,7 +36,7 @@ const { props: mobileHero } = getImageProps({
 });
 
 export default async function HomePage() {
-  const [homes, areas] = await Promise.all([featuredHomes(), database().query.communities.findMany()]);
+  const [{ homes }, areas] = await Promise.all([findHomes({}, 6), database().query.communities.findMany()]);
   return (
     <>
       <section className="hero" aria-labelledby="hero-title">
@@ -68,7 +68,7 @@ export default async function HomePage() {
       <div className="wrap perks">{perks.map(([Icon, label]) => <div className="perk" key={label}><Icon size={21} />{label}</div>)}</div>
       <section className="section featured">
         <div className="wrap">
-          <div className="section-head"><div><p className="eyebrow">Featured properties</p><h2>Find your kind of home.</h2>
+          <div className="section-head"><div><p className="eyebrow">Furnished properties</p><h2>Find your kind of home.</h2>
             <p>Start with a studio, a one-bedroom retreat or an apartment with room for the family.</p></div>
             <Button asChild variant="outline"><Link prefetch={false} href="/properties">View all properties <ArrowUpRight size={17} /></Link></Button>
           </div>
@@ -107,12 +107,16 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-      <section className="wrap home-journal" aria-labelledby="home-journal-title">
-        <div className="section-head">
-          <h2 id="home-journal-title">Dubai rental guides</h2>
-          <Link className="text-link" prefetch={false} href="/journal">Read the journal <ArrowUpRight size={17} aria-hidden="true" /></Link>
+      <section className="home-journal" aria-labelledby="home-journal-title">
+        <div className="wrap home-journal-layout">
+          <div className="home-journal-intro">
+            <p className="eyebrow">The My Room Journal</p>
+            <h2 id="home-journal-title">Dubai rental guides</h2>
+            <p>Find the right layout, compare monthly costs and make your first month in Dubai easier.</p>
+            <Link className="text-link" prefetch={false} href="/journal">Read the journal <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          </div>
+          <JournalCards articles={journal.slice(0, 3)} layout="list" />
         </div>
-        <JournalCards articles={journal.slice(0, 3)} />
       </section>
       <section className="cta-strip" aria-labelledby="rental-help">
         <div className="wrap cta-inner">

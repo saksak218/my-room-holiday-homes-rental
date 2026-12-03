@@ -5,6 +5,7 @@ import { EmptyHomes, HomesGrid } from "@/components/home-card";
 import { PageHeading } from "@/components/page-heading";
 import { FilterFields } from "@/components/search-form";
 import { Button } from "@/components/ui/button";
+import { SelectField } from "@/components/ui/form-controls";
 import { filterChoices, filterLink, findHomes, readFilters, type Filters } from "@/lib/catalogue";
 
 export const metadata = { title: "Furnished monthly homes in Dubai" };
@@ -59,7 +60,10 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
             <h2>{result.total} {result.total === 1 ? "home" : "homes"}</h2>
             <form action="/properties" className="sort-field">
               {active.map(([key, value]) => <input key={key} type="hidden" name={key} value={String(value)} />)}
-              <label htmlFor="sort">Sort</label><select id="sort" name="sort" defaultValue={filters.sort ?? "featured"}><option value="featured">Featured</option><option value="lowest">Lowest rent</option><option value="highest">Highest rent</option><option value="largest">Largest first</option></select>
+              <SelectField label="Sort by" name="sort" defaultValue={filters.sort} options={[
+                { value: "featured", label: "Featured" }, { value: "lowest", label: "Lowest rent" },
+                { value: "highest", label: "Highest rent" }, { value: "largest", label: "Largest first" },
+              ]} />
               <Button size="sm" variant="outline" type="submit">Apply</Button>
             </form>
           </div>

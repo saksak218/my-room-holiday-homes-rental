@@ -158,7 +158,7 @@
   line-height: 1.35;
 }
 .search-field-chevron { color: var(--muted); transition: rotate .16s; }
-.search-field[data-state="open"] .search-field-chevron { rotate: 180deg; }
+:is(.search-field, .form-control)[data-state="open"] .search-field-chevron { rotate: 180deg; }
 .hero-search-submit { align-self: stretch; min-height: 55px; padding-inline: clamp(14px, 1.8vw, 27px); white-space: nowrap; }
 .search-popup {
   z-index: 30;

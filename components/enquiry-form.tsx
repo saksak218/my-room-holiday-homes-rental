@@ -3,9 +3,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, CheckCircle2, MessageCircle } from "lucide-react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/dialog";
+import { DateField, SelectField } from "@/components/ui/form-controls";
 import { enquirySchema, type EnquiryInput } from "@/lib/enquiry-schema";
 import { submitEnquiry } from "@/lib/enquiry-actions";
 import { dubaiToday, enquiryContacts } from "@/lib/site";
@@ -44,16 +45,16 @@ export function EnquiryForm({ property }: { property?: Property }) {
       void form.handleSubmit(send)(event);
     }}>
       <p className="notice">This is a simulated enquiry. Choose a sample contact to try the staff handoff.</p>
-      <label className="field">Sample contact
-        <select {...form.register("sampleContact")}>
-          {Object.entries(enquiryContacts).map(([id, entry]) => <option key={id} value={id}>{entry.name}</option>)}
-        </select>
-      </label>
+      <Controller control={form.control} name="sampleContact" render={({ field }) => (
+        <SelectField label="Sample contact" name={field.name} value={field.value} controlRef={field.ref}
+          onValueChange={field.onChange} onBlur={field.onBlur} options={Object.entries(enquiryContacts).map(([value, entry]) => ({ value, label: entry.name }))} />
+      )} />
       <label className="field">Sample email<input readOnly value={enquiryContacts[contact].email} /></label>
-      <label className="field">Preferred move-in date
-        <input type="date" min={dubaiToday()} required aria-invalid={Boolean(errors.moveIn)} {...form.register("moveIn")} />
-        {errors.moveIn && <span className="error-text">Choose today or a future move-in date.</span>}
-      </label>
+      <Controller control={form.control} name="moveIn" render={({ field, fieldState }) => (
+        <DateField label="Preferred move-in date" name={field.name} value={field.value} controlRef={field.ref}
+          today={dubaiToday()} placeholder="Choose a date" onValueChange={field.onChange} onBlur={field.onBlur}
+          error={fieldState.invalid ? "Choose today or a future move-in date." : undefined} />
+      )} />
       <div className="form-pair">
         <label className="field">Stay length (months)<input type="number" min="1" max="24" aria-invalid={Boolean(errors.months)} {...form.register("months", { valueAsNumber: true })} />{errors.months && <span className="error-text">Choose 1 to 24 months.</span>}</label>
         <label className="field">Guests<input type="number" min="1" max={property?.capacity ?? 16} aria-invalid={Boolean(errors.occupants)} {...form.register("occupants", { valueAsNumber: true })} />{errors.occupants && <span className="error-text">Enter a valid guest count.</span>}</label>

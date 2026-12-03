@@ -3,14 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import type { JournalArticle } from "@/lib/editorial";
 
-export function JournalCards({ articles }: { articles: JournalArticle[] }) {
+export function JournalCards({ articles, layout = "grid" }: { articles: JournalArticle[]; layout?: "grid" | "list" }) {
   return (
-    <div className="journal-grid">
+    <div className={layout === "list" ? "journal-list" : "journal-grid"}>
       {articles.map((article) => (
         <article className="journal-card" key={article.slug}>
           <div className="journal-card-image">
             <Image src={article.image} alt={article.imageAlt} fill
-              sizes="(max-width: 600px) 106px, (max-width: 900px) 45vw, (max-width: 1408px) 30vw, 420px" />
+              sizes={layout === "list" ? "96px" : "(max-width: 600px) 106px, (max-width: 900px) 45vw, (max-width: 1408px) 30vw, 420px"} />
           </div>
           <div className="journal-content">
             <div className="journal-card-meta">

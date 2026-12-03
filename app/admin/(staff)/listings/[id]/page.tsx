@@ -6,6 +6,7 @@ import { z } from "zod";
 import { AdminActionForm } from "@/components/admin-action-form";
 import { photoUrl } from "@/components/home-card";
 import { PhotoUpload } from "@/components/photo-upload";
+import { SelectField } from "@/components/ui/form-controls";
 import { database } from "@/db";
 import { listings, photos } from "@/db/schema";
 import { requireStaff } from "@/lib/access";
@@ -36,10 +37,17 @@ export default async function EditListingPage({ params }: PageProps<"/admin/list
             <label className="field">Listing title<input name="title" defaultValue={home?.title} maxLength={85} required /></label>
             <label className="field">Headline<input name="headline" defaultValue={home?.headline} maxLength={140} required /></label>
             <label className="field full">Description<textarea name="description" defaultValue={home?.description} maxLength={2500} required /></label>
-            <label className="field">Community<select name="communityId" defaultValue={home?.communityId}>{communities.map((area) => <option key={area.id} value={area.id}>{area.name}</option>)}</select></label>
-            <label className="field">Rental contact<select name="agentId" defaultValue={home?.agentId}>{agents.map((agent) => <option key={agent.id} value={agent.id}>{agent.name}</option>)}</select></label>
-            <label className="field">Home type<select name="type" defaultValue={home?.type ?? "studio"}><option value="studio">Studio</option><option value="apartment">Apartment</option></select></label>
-            <label className="field">Publication status<select name="status" defaultValue={home?.status ?? "draft"}><option value="draft">Draft</option>{home && <><option value="published">Published</option><option value="archived">Archived</option></>}</select></label>
+            <SelectField label="Community" name="communityId" defaultValue={home?.communityId}
+              options={communities.map(({ id, name }) => ({ value: id, label: name }))} />
+            <SelectField label="Rental contact" name="agentId" defaultValue={home?.agentId}
+              options={agents.map(({ id, name }) => ({ value: id, label: name }))} />
+            <SelectField label="Home type" name="type" defaultValue={home?.type} options={[
+              { value: "studio", label: "Studio" }, { value: "apartment", label: "Apartment" },
+            ]} />
+            <SelectField label="Publication status" name="status" defaultValue={home?.status} options={[
+              { value: "draft", label: "Draft" },
+              ...(home ? [{ value: "published", label: "Published" }, { value: "archived", label: "Archived" }] : []),
+            ]} />
             <label className="field">Bedrooms<input name="bedrooms" type="number" min="0" max="6" defaultValue={home?.bedrooms ?? 0} required /></label>
             <label className="field">Bathrooms<input name="bathrooms" type="number" min="1" max="8" defaultValue={home?.bathrooms ?? 1} required /></label>
             <label className="field">Guest capacity<input name="capacity" type="number" min="1" max="16" defaultValue={home?.capacity ?? 2} required /></label>

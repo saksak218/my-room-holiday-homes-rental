@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { dubaiToday, staffIdentities } from "../lib/site";
 
 function secret(name: string) {
@@ -13,6 +13,11 @@ async function signIn(page: Page, role: keyof typeof staffIdentities) {
   await page.getByLabel("Password", { exact: true }).fill(secret(role === "manager" ? "DEMO_MANAGER_PASSWORD" : "DEMO_STAFF_PASSWORD"));
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: /Welcome, Demo/ })).toBeVisible();
+}
+
+async function chooseOption(page: Page, scope: Page | Locator, label: string, option: string) {
+  await scope.getByRole("combobox", { name: label, exact: true }).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
 }
 
 test("homepage search submits the selected filters and Dubai move-in date", async ({ page }) => {
@@ -56,13 +61,12 @@ test("homepage search submits the selected filters and Dubai move-in date", asyn
 test("journal previews stay compact at desktop and phone widths", async ({ page }) => {
   await page.setViewportSize({ width: 1304, height: 900 });
   await page.goto("/");
+  await expect(page.locator(".featured .home-card")).toHaveCount(6);
   const journal = page.getByRole("region", { name: "Dubai rental guides" });
   const previews = journal.locator(".journal-card-image");
   await expect(previews).toHaveCount(3);
-  const desktop = await previews.evaluateAll((images) =>
-    images.map((image) => ({ top: image.getBoundingClientRect().top, height: image.clientHeight })));
-  expect(new Set(desktop.map(({ top }) => top)).size).toBe(1);
-  expect(desktop.every(({ height }) => height > 0 && height <= 156)).toBe(true);
+  const desktop = await previews.evaluateAll((images) => images.map((image) => image.clientWidth));
+  expect(desktop.every((width) => width > 0 && width <= 96)).toBe(true);
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = await previews.evaluateAll((images) => images.map((image) => image.clientWidth));
@@ -93,7 +97,7 @@ test("mobile renters can refine search, save homes and share four comparisons", 
   await page.goto("/properties");
   await page.getByRole("button", { name: "Filter homes" }).click();
   const filters = page.getByRole("dialog");
-  await filters.getByLabel("Home type").selectOption("studio");
+  await chooseOption(page, filters, "Home type", "Studio");
   await filters.getByRole("button", { name: "Apply filters" }).click();
   await expect(page).toHaveURL(/type=studio/);
   await expect(page.getByRole("heading", { name: "5 homes", exact: true })).toBeVisible();
@@ -145,8 +149,12 @@ test("a simulated enquiry reaches staff and the enquiry role has limited access"
   await expect(page.getByRole("dialog")).toContainText("Sunlit Furnished Studio");
   await page.getByRole("button", { name: "Close dialog" }).click();
   await page.getByRole("button", { name: "Enquire about this home" }).click();
-  const form = page.getByRole("dialog");
-  await form.getByLabel("Preferred move-in date").fill(dubaiToday());
+  const form = page.getByRole("dialog", { name: "Enquire about this home" });
+  await chooseOption(page, form, "Sample contact", "Sam Taylor");
+  await expect(form.getByLabel("Sample email")).toHaveValue("sam@example.com");
+  await chooseOption(page, form, "Sample contact", "Alex Morgan");
+  await form.getByRole("button", { name: "Preferred move-in date" }).click();
+  await page.getByRole("dialog", { name: "Choose a move-in date" }).getByRole("button", { name: /today/i }).click();
   await form.getByRole("button", { name: "Submit demo enquiry" }).click();
   await expect(form).toContainText("Demo enquiry recorded");
   const reference = (await form.innerText()).match(/Reference ([0-9A-F]+)/)?.[1];
@@ -162,13 +170,13 @@ test("a simulated enquiry reaches staff and the enquiry role has limited access"
   await page.goto("/admin/enquiries");
   const entry = page.locator("article").filter({ hasText: "#" + reference });
   await expect(entry).toContainText("Alex Morgan");
-  await entry.getByLabel("Status").selectOption("in_progress");
-  await entry.getByLabel("Assigned to").selectOption({ label: "Demo Enquiry Staff" });
+  await chooseOption(page, entry, "Status", "In progress");
+  await chooseOption(page, entry, "Assigned to", "Demo Enquiry Staff");
   await entry.getByRole("button", { name: "Update enquiry" }).click();
   await expect(entry.getByRole("status")).toHaveText("Enquiry updated.");
   await page.reload();
-  await expect(entry.getByLabel("Status")).toHaveValue("in_progress");
-  await expect(entry.getByLabel("Assigned to").locator(":checked")).toHaveText("Demo Enquiry Staff");
+  await expect(entry.getByRole("combobox", { name: "Status", exact: true })).toHaveText("In progress");
+  await expect(entry.getByRole("combobox", { name: "Assigned to" })).toHaveText("Demo Enquiry Staff");
 });
 
 test("managers can create a draft, upload privately, publish and archive", async ({ page, browser }) => {
@@ -198,7 +206,7 @@ test("managers can create a draft, upload privately, publish and archive", async
   const guest = await browser.newPage({ baseURL: new URL(page.url()).origin });
   expect((await guest.request.get(media)).status()).toBe(404);
 
-  await page.getByLabel("Publication status").selectOption("published");
+  await chooseOption(page, page, "Publication status", "Published");
   await page.getByRole("button", { name: "Save listing" }).click();
   const publicLink = page.getByRole("link", { name: "View published listing" });
   await expect(publicLink).toBeVisible();
@@ -208,7 +216,7 @@ test("managers can create a draft, upload privately, publish and archive", async
   await expect(guest.getByRole("heading", { name: title })).toBeVisible();
   await expect(guest.locator(".price")).toContainText("6,700");
 
-  await page.getByLabel("Publication status").selectOption("archived");
+  await chooseOption(page, page, "Publication status", "Archived");
   await page.getByRole("button", { name: "Save listing" }).click();
   await expect(publicLink).toHaveCount(0);
   expect((await guest.request.get(media)).status()).toBe(404);

@@ -1,5 +1,6 @@
 import { desc, inArray } from "drizzle-orm";
 import { AdminActionForm } from "@/components/admin-action-form";
+import { SelectField } from "@/components/ui/form-controls";
 import { database } from "@/db";
 import { enquiries, user } from "@/db/schema";
 import { requireStaff } from "@/lib/access";
@@ -25,8 +26,11 @@ export default async function EnquiriesPage() {
           <span>#{entry.id.slice(0, 8).toUpperCase()} · {statusLabels[entry.status]}</span></div>
         <AdminActionForm action={updateEnquiry} label="Update enquiry" compact>
           <input type="hidden" name="id" value={entry.id} />
-          <label className="field">Status<select name="status" defaultValue={entry.status}>{Object.entries(statusLabels).map(([id, text]) => <option key={id} value={id}>{text}</option>)}</select></label>
-          <label className="field">Assigned to<select name="assigneeId" defaultValue={entry.assigneeId ?? ""}><option value="">Unassigned</option>{staff.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label>
+          <SelectField label="Status" name="status" defaultValue={entry.status}
+            options={Object.entries(statusLabels).map(([value, label]) => ({ value, label }))} />
+          <SelectField label="Assigned to" name="assigneeId" defaultValue={entry.assigneeId ?? ""} options={[
+            { value: "", label: "Unassigned" }, ...staff.map(({ id, name }) => ({ value: id, label: name })),
+          ]} />
         </AdminActionForm>
       </article>;
     }) : <div className="panel"><h2>No enquiries yet.</h2><p>Submit a sample request from a property or the contact page to see it here.</p></div>}</div>
