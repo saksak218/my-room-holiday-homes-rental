@@ -1,0 +1,8 @@
+.env*
+.git
+.netlify
+.next
+.local-media
+node_modules
+playwright-report
+test-results
