@@ -6,11 +6,10 @@ import { ContactActions } from "@/components/enquiry-form";
 import { Gallery } from "@/components/gallery";
 import { HomesGrid, photoUrl } from "@/components/home-card";
 import { CompareButton, SaveButton, TrackView } from "@/components/stay-controls";
-import { requirePreview } from "@/lib/access";
 import { findHome, findHomes } from "@/lib/catalogue";
 import { formatDate, formatRent } from "@/lib/site";
 
-const loadHome = cache(async (slug: string) => { await requirePreview(); return findHome(slug); });
+const loadHome = cache(findHome);
 
 export async function generateMetadata({ params }: PageProps<"/properties/[slug]">) {
   const home = await loadHome((await params).slug);

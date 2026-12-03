@@ -5,13 +5,11 @@ import { EmptyHomes, HomesGrid } from "@/components/home-card";
 import { PageHeading } from "@/components/page-heading";
 import { FilterFields } from "@/components/search-form";
 import { Button } from "@/components/ui/button";
-import { requirePreview } from "@/lib/access";
 import { filterChoices, filterLink, findHomes, readFilters } from "@/lib/catalogue";
 
 export const metadata = { title: "Furnished monthly homes in Dubai" };
 
 export default async function PropertiesPage({ searchParams }: PageProps<"/properties">) {
-  await requirePreview();
   const filters = readFilters(await searchParams);
   const [result, [areas, amenities]] = await Promise.all([findHomes(filters), filterChoices()]);
   const active = Object.entries(filters).filter(([key]) => key !== "page" && key !== "sort");

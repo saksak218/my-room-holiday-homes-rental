@@ -7,14 +7,6 @@ function secret(name: string) {
   return value;
 }
 
-async function unlock(page: Page, path = "/") {
-  await page.goto(path);
-  await expect(page.getByRole("heading", { name: "Client preview" })).toBeVisible();
-  await page.getByLabel("Review passphrase").fill(secret("DEMO_REVIEW_PASSPHRASE"));
-  await page.getByRole("button", { name: "Open preview" }).click();
-  await expect(page).toHaveURL((url) => url.pathname === path.split("?")[0], { timeout: 15_000 });
-}
-
 async function signIn(page: Page, role: keyof typeof staffIdentities) {
   await page.goto("/admin/sign-in");
   await page.getByLabel("Staff email").fill(staffIdentities[role].email);
@@ -25,8 +17,11 @@ async function signIn(page: Page, role: keyof typeof staffIdentities) {
 
 test("mobile renters can refine search, save homes and share four comparisons", async ({ page, browser }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await unlock(page);
+  await page.goto("/");
   await expect(page.getByRole("heading", { name: "Feel at home in Dubai." })).toBeVisible();
+  const previousReviewUrl = await page.request.get("/review", { maxRedirects: 0 });
+  expect(previousReviewUrl.status()).toBe(307);
+  expect(previousReviewUrl.headers().location).toBe("/");
   expect(await page.locator("body").evaluate((body) => body.scrollWidth)).toBe(390);
 
   await page.goto("/properties");
@@ -50,7 +45,7 @@ test("mobile renters can refine search, save homes and share four comparisons", 
 
   const share = new URL(page.url());
   const recipient = await browser.newPage({ baseURL: share.origin });
-  await unlock(recipient, share.pathname + share.search);
+  await recipient.goto(share.pathname + share.search);
   await expect(recipient.getByRole("table").locator("thead th")).toHaveCount(5);
   await recipient.close();
 
@@ -69,7 +64,7 @@ test("mobile renters can refine search, save homes and share four comparisons", 
 });
 
 test("a simulated enquiry reaches staff and the enquiry role has limited access", async ({ page }) => {
-  await unlock(page, "/properties/sunlit-furnished-studio");
+  await page.goto("/properties/sunlit-furnished-studio");
   await page.getByRole("button", { name: "WhatsApp preview" }).click();
   await expect(page.getByRole("dialog")).toContainText("Sunlit Furnished Studio");
   await page.getByRole("button", { name: "Close dialog" }).click();
@@ -101,7 +96,11 @@ test("a simulated enquiry reaches staff and the enquiry role has limited access"
 });
 
 test("managers can create a draft, upload privately, publish and archive", async ({ page, browser }) => {
-  await unlock(page);
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin\/sign-in$/);
+  const guestUpload = await page.request.post("/api/uploads", { data: {} });
+  expect(guestUpload.status()).toBe(403);
+
   await signIn(page, "manager");
   await page.goto("/admin/listings/new");
   const title = "Verification Studio " + Date.now();
@@ -121,7 +120,6 @@ test("managers can create a draft, upload privately, publish and archive", async
   await expect(photo).toBeVisible();
   const media = (await photo.getAttribute("src"))!;
   const guest = await browser.newPage({ baseURL: new URL(page.url()).origin });
-  await unlock(guest);
   expect((await guest.request.get(media)).status()).toBe(404);
 
   await page.getByLabel("Publication status").selectOption("published");

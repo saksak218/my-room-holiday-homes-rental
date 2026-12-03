@@ -5,11 +5,9 @@ import { EmptyHomes, HomesGrid } from "@/components/home-card";
 import { PageHeading } from "@/components/page-heading";
 import { database } from "@/db";
 import { communities } from "@/db/schema";
-import { requirePreview } from "@/lib/access";
 import { findHomes } from "@/lib/catalogue";
 
 export default async function AreaPage({ params }: PageProps<"/neighbourhoods/[id]">) {
-  await requirePreview();
   const { id } = await params;
   const area = await database().query.communities.findFirst({ where: eq(communities.id, id) });
   if (!area) notFound();

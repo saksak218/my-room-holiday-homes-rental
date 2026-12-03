@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["pg", "sharp"],
+  async redirects() {
+    return [{ source: "/review", destination: "/", permanent: false }];
+  },
   async headers() {
     return [
       {

@@ -7,7 +7,6 @@ import { SearchForm } from "@/components/search-form";
 import { Button } from "@/components/ui/button";
 import { database } from "@/db";
 import { featuredHomes } from "@/lib/catalogue";
-import { requirePreview } from "@/lib/access";
 
 const perks = [
   [House, "Fully furnished homes"],
@@ -17,7 +16,6 @@ const perks = [
 ] as const;
 
 export default async function HomePage() {
-  await requirePreview();
   const [homes, areas] = await Promise.all([featuredHomes(), database().query.communities.findMany()]);
   return (
     <>

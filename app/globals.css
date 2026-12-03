@@ -231,10 +231,10 @@ svg { flex-shrink: 0; }
 .faq-list details { border: 1px solid var(--line); border-radius: 8px; background: white; padding: 13px 15px; }
 .faq-list summary { font-weight: 710; }
 .faq-list details p { margin-top: 8px; color: var(--muted); }
-.review-screen { min-height: 100dvh; display: grid; place-items: center; padding: 25px; background: radial-gradient(ellipse at top,#263b55,var(--navy) 60%); }
-.review-panel { width: min(100%,440px); }
-.review-panel h1 { font-size: clamp(2rem,5vw,3rem); margin: 15px 0 8px; }
-.review-panel > p { color: var(--muted); margin-bottom: 13px; }
+.staff-sign-in-screen { min-height: 100dvh; display: grid; place-items: center; padding: 25px; background: radial-gradient(ellipse at top,#263b55,var(--navy) 60%); }
+.staff-sign-in-panel { width: min(100%,440px); }
+.staff-sign-in-panel h1 { font-size: clamp(2rem,5vw,3rem); margin: 15px 0 8px; }
+.staff-sign-in-panel > p { color: var(--muted); margin-bottom: 13px; }
 .admin-shell { min-height: 100vh; background: var(--warm); }
 .admin-header { background: var(--paper); border-bottom: 1px solid var(--line); }
 .admin-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 70px; }

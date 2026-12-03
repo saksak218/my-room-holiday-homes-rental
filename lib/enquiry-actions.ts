@@ -4,12 +4,10 @@ import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { database } from "@/db";
 import { enquiries, listings } from "@/db/schema";
-import { hasPreviewAccess } from "@/lib/access";
 import { enquirySchema } from "@/lib/enquiry-schema";
 import { allowRequest } from "@/lib/rate-limit";
 
 export async function submitEnquiry(input: unknown) {
-  if (!(await hasPreviewAccess())) return { error: "Review access expired. Reopen the preview and try again." };
   const parsed = enquirySchema.safeParse(input);
   if (!parsed.success) return { error: "Check the stay details and try again." };
   const enquiry = parsed.data;

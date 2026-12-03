@@ -25,6 +25,6 @@ export const questions = [
   ["Which homes can I compare?", "Use Compare on up to four property cards. The comparison shows monthly rent, inclusions, floor area, capacity and amenities for each home."],
   ["Are the listed prices and dates current?", "This client preview uses clearly labelled representative listings and sample availability. The rental team confirms actual rates, charges and availability."],
   ["What is included in the monthly rent?", "Open a home’s price breakdown to see which items are included, excluded or pending confirmation. The rental team can confirm the terms for your dates."],
-  ["Can I save homes without an account?", "Yes. The heart saves a home on this device. You can also share a comparison link with someone who can access the preview."],
+  ["Can I save homes without an account?", "Yes. The heart saves a home on this device. You can also share a comparison link with someone else."],
   ["What happens when I send an enquiry?", "A sample enquiry is recorded in the preview’s staff inbox. It demonstrates the handoff without sending an external message or creating a reservation."],
 ];

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { SiteShell } from "@/components/site-shell";
-import { requirePreview } from "@/lib/access";
 
-export default async function PublicLayout({ children }: { children: ReactNode }) {
-  await requirePreview();
+export const dynamic = "force-dynamic";
+
+export default function PublicLayout({ children }: { children: ReactNode }) {
   return <SiteShell>{children}</SiteShell>;
 }

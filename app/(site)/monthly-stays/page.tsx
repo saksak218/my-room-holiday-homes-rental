@@ -4,12 +4,10 @@ import { HomesGrid } from "@/components/home-card";
 import { PageHeading } from "@/components/page-heading";
 import { Button } from "@/components/ui/button";
 import { featuredHomes } from "@/lib/catalogue";
-import { requirePreview } from "@/lib/access";
 
 export const metadata = { title: "Monthly stays" };
 
 export default async function MonthlyStaysPage() {
-  await requirePreview();
   const homes = await featuredHomes();
   return <>
     <PageHeading eyebrow="Settle in at your own pace" title="Monthly stays in Dubai." intro="A furnished base for a work assignment, a move or more time with family." />
