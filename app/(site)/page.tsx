@@ -6,6 +6,7 @@ import { CommunityCards } from "@/components/community-cards";
 import { HomesGrid } from "@/components/home-card";
 import { JournalCards } from "@/components/journal-cards";
 import { HeroSearch } from "@/components/hero-search";
+import { MobileHeroPreload } from "@/components/mobile-hero-preload";
 import { Button } from "@/components/ui/button";
 import { database } from "@/db";
 import { homepageHomes } from "@/lib/catalogue";
@@ -30,7 +31,8 @@ const sampleTestimonials = [
 const heroAlt = "Illustrative furnished apartment overlooking the Dubai skyline";
 const mobileHeroMedia = "(max-width: 767px)";
 const mobileHeroSizes = "calc(100vw - 24px)";
-const mobileHeroAvif = "/images/dubai-monthly-stays-mobile-480.avif 480w, /images/dubai-monthly-stays-mobile-800.avif 800w";
+const mobileHeroAvifSmall = "/images/dubai-monthly-stays-mobile-480.avif";
+const mobileHeroAvif = `${mobileHeroAvifSmall} 480w, /images/dubai-monthly-stays-mobile-720.avif 720w, /images/dubai-monthly-stays-mobile-800.avif 800w`;
 const { props: wideHero } = getImageProps({
   src: "/images/dubai-monthly-stays.webp", alt: heroAlt, width: 1840, height: 736,
   loading: "eager", fetchPriority: "high", sizes: "(max-width: 1520px) calc(100vw - 48px), 1472px",
@@ -44,8 +46,7 @@ export default async function HomePage() {
   const [homes, areas] = await Promise.all([homepageHomes(), database().query.communities.findMany()]);
   return (
     <>
-      <link rel="preload" as="image" type="image/avif" media={mobileHeroMedia}
-        imageSrcSet={mobileHeroAvif} imageSizes={mobileHeroSizes} fetchPriority="high" />
+      <MobileHeroPreload src={mobileHeroAvifSmall} srcSet={mobileHeroAvif} sizes={mobileHeroSizes} media={mobileHeroMedia} />
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-frame">
           <picture className="hero-image">
