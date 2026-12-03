@@ -49,7 +49,7 @@ const summary = {
   amenities: { with: { amenity: true as const } },
 };
 
-export async function findHomes(filters: Filters, perPage = pageSize) {
+export async function findHomes(filters: Filters) {
   const db = database();
   const requestedPage = filters.page ?? 1;
   const order = {
@@ -80,16 +80,25 @@ export async function findHomes(filters: Filters, perPage = pageSize) {
     dateQuery ? exists(dateQuery) : undefined,
   );
   const [row] = await db.select({ total: count() }).from(listings).where(where);
-  const pages = Math.max(1, Math.ceil(row.total / perPage));
+  const pages = Math.max(1, Math.ceil(row.total / pageSize));
   const page = Math.min(requestedPage, pages);
   const homes = await db.query.listings.findMany({
     where, with: summary, orderBy: [order, asc(listings.rentFils), asc(listings.id)],
-    limit: perPage, offset: (page - 1) * perPage,
+    limit: pageSize, offset: (page - 1) * pageSize,
   });
   return { homes, total: row.total, pages, page };
 }
 
 export type HomeSummary = Awaited<ReturnType<typeof findHomes>>["homes"][number];
+
+export function homepageHomes() {
+  return database().query.listings.findMany({
+    where: eq(listings.status, "published"),
+    orderBy: [desc(listings.featured), asc(listings.rentFils), asc(listings.id)],
+    with: summary,
+    limit: 6,
+  });
+}
 
 export async function featuredHomes() {
   return database().query.listings.findMany({

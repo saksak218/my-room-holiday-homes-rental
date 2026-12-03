@@ -22,7 +22,6 @@ const newsreader = localFont({
 export const metadata: Metadata = {
   title: { default: "My Room Holiday Homes | Furnished monthly stays in Dubai", template: "%s | My Room Holiday Homes" },
   description: "Explore furnished monthly homes, compare rental costs and plan your stay in Dubai.",
-  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

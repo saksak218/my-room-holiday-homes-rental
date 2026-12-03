@@ -1,4 +1,5 @@
 export const siteName = "My Room Holiday Homes Rental";
+export const publicSiteUrl = "https://my-room-holiday-homes-rental.vercel.app/";
 export const dubaiTimeZone = "Asia/Dubai";
 export const maxComparison = 4;
 export const pageSize = 9;

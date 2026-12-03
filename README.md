@@ -36,4 +36,6 @@ corepack pnpm test
 
 Browser tests default to `http://localhost:4309`. Start the app on that port and use the same origin for Better Auth, or set `TEST_BASE_URL`. Set `TEST_ENV_FILE` to load the staff test credentials and `CHROMIUM_PATH` to use an installed Chromium binary. Tests create sample enquiries and a temporary listing that is archived at the end. Run them against a disposable or dedicated demo environment.
 
-Production bookings, real inventory and rates, live outbound communications, search indexing and migration of the current public domain follow client approval.
+Search indexing is enabled for the homepage on the production Vercel hostname. Other demo routes and preview deployments are excluded from indexing.
+
+Production bookings, real inventory and rates, live outbound communications, broader search indexing and migration of the current public domain follow client approval.

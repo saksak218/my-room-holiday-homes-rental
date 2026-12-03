@@ -1,4 +1,5 @@
 import { ArrowLeftRight, ArrowRight, ArrowUpRight, CalendarDays, Headphones, House, Quote, ReceiptText } from "lucide-react";
+import type { Metadata } from "next";
 import { getImageProps } from "next/image";
 import Link from "next/link";
 import { CommunityCards } from "@/components/community-cards";
@@ -7,9 +8,11 @@ import { JournalCards } from "@/components/journal-cards";
 import { HeroSearch } from "@/components/hero-search";
 import { Button } from "@/components/ui/button";
 import { database } from "@/db";
-import { findHomes } from "@/lib/catalogue";
+import { homepageHomes } from "@/lib/catalogue";
 import { journal } from "@/lib/editorial";
-import { comparePath, dubaiToday } from "@/lib/site";
+import { comparePath, dubaiToday, publicSiteUrl } from "@/lib/site";
+
+export const metadata: Metadata = { alternates: { canonical: publicSiteUrl } };
 
 const perks = [
   [House, "Fully furnished homes"],
@@ -25,7 +28,9 @@ const sampleTestimonials = [
 ];
 
 const heroAlt = "Illustrative furnished apartment overlooking the Dubai skyline";
+const mobileHeroMedia = "(max-width: 767px)";
 const mobileHeroSizes = "calc(100vw - 24px)";
+const mobileHeroAvif = "/images/dubai-monthly-stays-mobile-480.avif 480w, /images/dubai-monthly-stays-mobile-800.avif 800w";
 const { props: wideHero } = getImageProps({
   src: "/images/dubai-monthly-stays.webp", alt: heroAlt, width: 1840, height: 736,
   loading: "eager", fetchPriority: "high", sizes: "(max-width: 1520px) calc(100vw - 48px), 1472px",
@@ -36,16 +41,16 @@ const { props: mobileHero } = getImageProps({
 });
 
 export default async function HomePage() {
-  const [{ homes }, areas] = await Promise.all([findHomes({}, 6), database().query.communities.findMany()]);
+  const [homes, areas] = await Promise.all([homepageHomes(), database().query.communities.findMany()]);
   return (
     <>
+      <link rel="preload" as="image" type="image/avif" media={mobileHeroMedia}
+        imageSrcSet={mobileHeroAvif} imageSizes={mobileHeroSizes} fetchPriority="high" />
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-frame">
           <picture className="hero-image">
-            <source type="image/avif" media="(max-width: 767px)"
-              srcSet="/images/dubai-monthly-stays-mobile-480.avif 480w, /images/dubai-monthly-stays-mobile-800.avif 800w"
-              sizes={mobileHeroSizes} />
-            <source media="(max-width: 767px)" srcSet={mobileHero.srcSet} sizes={mobileHero.sizes} />
+            <source type="image/avif" media={mobileHeroMedia} srcSet={mobileHeroAvif} sizes={mobileHeroSizes} />
+            <source media={mobileHeroMedia} srcSet={mobileHero.srcSet} sizes={mobileHero.sizes} />
             <img {...wideHero} />
           </picture>
           <div className="hero-shade" aria-hidden="true" />
