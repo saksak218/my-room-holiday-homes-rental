@@ -107,16 +107,16 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-      <section className="section wrap">
+      <section className="wrap home-journal" aria-labelledby="home-journal-title">
         <div className="section-head">
-          <div><p className="eyebrow">The My Room journal</p><h2>A little local reading.</h2><p>Practical guides for choosing a home and getting settled.</p></div>
-          <Button asChild variant="outline"><Link prefetch={false} href="/journal">Read the journal <ArrowUpRight size={17} /></Link></Button>
+          <h2 id="home-journal-title">Dubai rental guides</h2>
+          <Link className="text-link" prefetch={false} href="/journal">Read the journal <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </div>
         <JournalCards articles={journal.slice(0, 3)} />
       </section>
-      <section className="cta-strip">
+      <section className="cta-strip" aria-labelledby="rental-help">
         <div className="wrap cta-inner">
-          <div><h2>Planning a longer stay?</h2><p>Tell our rental team what you need and when you’d like to move.</p></div>
+          <div><h2 id="rental-help">Need help finding a home?</h2><p>Share your move-in date and what you’re looking for.</p></div>
           <Button asChild><Link prefetch={false} href="/contact">Talk to the rental team <ArrowRight size={17} aria-hidden="true" /></Link></Button>
         </div>
       </section>

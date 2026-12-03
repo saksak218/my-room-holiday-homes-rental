@@ -10,13 +10,15 @@ export function JournalCards({ articles }: { articles: JournalArticle[] }) {
         <article className="journal-card" key={article.slug}>
           <div className="journal-card-image">
             <Image src={article.image} alt={article.imageAlt} fill
-              sizes="(max-width: 520px) calc(100vw - 32px), (max-width: 767px) 47vw, 420px" />
+              sizes="(max-width: 600px) 106px, (max-width: 900px) 45vw, (max-width: 1408px) 30vw, 420px" />
           </div>
           <div className="journal-content">
-            <span className="journal-category">{article.category}</span>
+            <div className="journal-card-meta">
+              <span className="journal-category">{article.category}</span>
+              <ArrowUpRight className="journal-arrow" size={17} aria-hidden="true" />
+            </div>
             <h3><Link className="journal-card-link" prefetch={false} href={`/journal/${article.slug}`}>{article.title}</Link></h3>
             <p>{article.intro}</p>
-            <span className="text-link" aria-hidden="true">Read guide <ArrowUpRight size={16} /></span>
           </div>
         </article>
       ))}

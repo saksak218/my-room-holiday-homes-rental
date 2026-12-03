@@ -53,6 +53,24 @@ test("homepage search submits the selected filters and Dubai move-in date", asyn
   await expect(page.getByText(/Date matches use sample availability/)).toBeVisible();
 });
 
+test("journal previews stay compact at desktop and phone widths", async ({ page }) => {
+  await page.setViewportSize({ width: 1304, height: 900 });
+  await page.goto("/");
+  const journal = page.getByRole("region", { name: "Dubai rental guides" });
+  const previews = journal.locator(".journal-card-image");
+  await expect(previews).toHaveCount(3);
+  const desktop = await previews.evaluateAll((images) =>
+    images.map((image) => ({ top: image.getBoundingClientRect().top, height: image.clientHeight })));
+  expect(new Set(desktop.map(({ top }) => top)).size).toBe(1);
+  expect(desktop.every(({ height }) => height > 0 && height <= 156)).toBe(true);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobile = await previews.evaluateAll((images) => images.map((image) => image.clientWidth));
+  expect(mobile.every((width) => width > 0 && width <= 106)).toBe(true);
+  await page.getByRole("link", { name: "Talk to the rental team", exact: true }).click();
+  await expect(page).toHaveURL(/\/contact$/);
+});
+
 test("mobile renters can refine search, save homes and share four comparisons", async ({ page, browser }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
