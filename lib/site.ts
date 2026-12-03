@@ -1,6 +1,12 @@
 export const siteName = "My Room Holiday Homes Rental";
+export const dubaiTimeZone = "Asia/Dubai";
 export const maxComparison = 4;
-export const pageSize = 6;
+export const pageSize = 9;
+
+export function comparePath(ids: string[]) {
+  return ids.length ? "/compare?homes=" + ids.join(",") : "/compare";
+}
+
 export const enquiryContacts = {
   alex: { name: "Alex Morgan", email: "alex@example.com" },
   sam: { name: "Sam Taylor", email: "sam@example.com" },
@@ -16,9 +22,13 @@ export function formatRent(fils: number) {
 }
 
 export function dubaiToday() {
+  return dubaiDate(new Date());
+}
+
+export function dubaiDate(date: Date) {
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Dubai", year: "numeric", month: "2-digit", day: "2-digit",
-  }).format(new Date());
+    timeZone: dubaiTimeZone, year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(date);
 }
 
 export function formatDate(day: string) {

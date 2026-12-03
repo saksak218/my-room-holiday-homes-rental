@@ -15,6 +15,8 @@ corepack pnpm dev
 
 The seed creates the demo catalogue and staff accounts `manager@example.com` and `enquiries@example.com`. The configured passwords are used when accounts are first created. Uploaded photos use local private storage during local development when S3 is unconfigured.
 
+Run `corepack pnpm db:seed --catalogue-only` to add any missing sample homes without modifying existing listings or staff accounts. The expanded catalogue contains 19 illustrative listings.
+
 ## Vercel client preview
 
 Use a dedicated Vercel project on a team eligible for commercial previews and a **Neon Free** project in AWS Ohio. The Vercel configuration places the application functions in Cleveland near the database. The private Neon Object Storage bucket `listing-media` serves manager-uploaded photos through the application's access-checked media route.

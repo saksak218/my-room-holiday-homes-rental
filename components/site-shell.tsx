@@ -1,4 +1,4 @@
-import { ArrowUpRight, Clock3, MapPin } from "lucide-react";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { MobileMenu } from "@/components/mobile-menu";
@@ -7,8 +7,21 @@ import { CompareTray, HydrateStays, StayLinks } from "@/components/stay-controls
 import { Button } from "@/components/ui/button";
 
 const mainLinks = [
-  ["Explore properties", "/properties"], ["Monthly stays", "/monthly-stays"],
-  ["Neighbourhoods", "/neighbourhoods"], ["About us", "/about"],
+  ["Find a home", "/properties"], ["Monthly stays", "/monthly-stays"],
+  ["Neighbourhoods", "/neighbourhoods"], ["Journal", "/journal"],
+];
+
+const footerGroups = [
+  { title: "Explore", links: [
+    ["All properties", "/properties"], ["Monthly stays", "/monthly-stays"],
+    ["Neighbourhoods", "/neighbourhoods"], ["Recently viewed", "/recently-viewed"],
+  ] },
+  { title: "My Room", links: [
+    ["About us", "/about"], ["Rental team", "/agents"], ["Journal", "/journal"], ["FAQs", "/faq"],
+  ] },
+  { title: "Help & policies", links: [
+    ["Contact us", "/contact"], ["Preview privacy", "/privacy"], ["Preview terms", "/terms"], ["Staff access", "/admin"],
+  ] },
 ];
 
 export function SiteShell({ children }: { children: ReactNode }) {
@@ -32,12 +45,26 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <main id="main">{children}</main>
       <footer className="footer">
         <div className="wrap footer-grid">
-          <div className="footer-brand"><Brand footer /><p>Furnished homes for settling into Dubai.</p></div>
-          <div><h2>Explore</h2><Link prefetch={false} href="/properties">All properties</Link><Link prefetch={false} href="/monthly-stays">Monthly stays</Link><Link prefetch={false} href="/neighbourhoods">Neighbourhoods</Link><Link prefetch={false} href="/recently-viewed">Recently viewed</Link></div>
-          <div><h2>My Room</h2><Link prefetch={false} href="/about">About us</Link><Link prefetch={false} href="/agents">Rental team</Link><Link prefetch={false} href="/journal">Journal</Link><Link prefetch={false} href="/faq">FAQs</Link></div>
-          <div><h2>Information</h2><Link prefetch={false} href="/contact">Contact us</Link><Link prefetch={false} href="/privacy">Preview privacy</Link><Link prefetch={false} href="/terms">Preview terms</Link><Link prefetch={false} href="/admin">Staff access</Link></div>
+          <div className="footer-brand">
+            <Brand footer />
+            <p>Furnished studios and apartments for monthly stays in Dubai.</p>
+            <span className="footer-location"><MapPin size={16} aria-hidden="true" /> Al Quoz, Dubai</span>
+          </div>
+          <nav className="footer-links" aria-label="Footer">
+            {footerGroups.map(({ title, links }) => (
+              <div key={title}>
+                <h2>{title}</h2>
+                <ul>{links.map(([label, href]) => (
+                  <li key={href}><Link prefetch={false} href={href}>{label}</Link></li>
+                ))}</ul>
+              </div>
+            ))}
+          </nav>
         </div>
-        <div className="wrap footer-bottom"><span>© {new Date().getFullYear()} My Room Holiday Homes Rental</span><span><MapPin size={15} /> Dubai, UAE</span><span><Clock3 size={15} /> Client demonstration</span></div>
+        <div className="wrap footer-bottom">
+          <span>© {new Date().getFullYear()} My Room Holiday Homes Rental</span>
+          <span>Client demonstration</span>
+        </div>
       </footer>
       <CompareTray />
     </>

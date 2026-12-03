@@ -7,7 +7,8 @@ import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
 import { maxComparison } from "@/lib/site";
 import { Button } from "@/components/ui/button";
-import { comparePath, useStays } from "@/components/stay-store";
+import { useStays } from "@/components/stay-store";
+import { comparePath } from "@/lib/site";
 
 const MotionTray = dynamic(() => import("@/components/motion-tray"), { ssr: false });
 

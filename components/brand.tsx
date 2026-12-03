@@ -1,11 +1,29 @@
-import { House } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 export function Brand({ footer = false }: { footer?: boolean }) {
   return (
-    <Link className={footer ? "brand brand-footer" : "brand"} href="/" aria-label="My Room Holiday Homes home">
-      <span className="brand-mark" aria-hidden="true"><House size={31} strokeWidth={2.1} /></span>
-      <span><strong>MY ROOM</strong><small>HOLIDAY HOMES</small></span>
+    <Link className={footer ? "brand brand-footer" : "brand"} href="/" aria-label="My Room Holiday Homes Rental home">
+      <Image
+        className="brand-symbol"
+        src="/brand/my-room-symbol.webp"
+        alt=""
+        width={116}
+        height={100}
+        unoptimized
+        loading={footer ? "lazy" : "eager"}
+      />
+      <span className="brand-wordmark">
+        <Image
+          src="/brand/my-room-wordmark.webp"
+          alt=""
+          width={296}
+          height={67}
+          unoptimized
+          loading={footer ? "lazy" : "eager"}
+        />
+        <span>Holiday Homes Rental</span>
+      </span>
     </Link>
   );
 }

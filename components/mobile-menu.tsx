@@ -11,6 +11,8 @@ export function MobileMenu({ links }: { links: string[][] }) {
     <nav aria-label="Mobile">
       {[...links, ["Contact us", "/contact"]].map(([label, href]) => <Link key={href} href={href}
         onClick={() => { if (menu.current) menu.current.open = false; }}>{label}</Link>)}
+      <Link href="/compare" className="mobile-compare"
+        onClick={() => { if (menu.current) menu.current.open = false; }}>Compare homes</Link>
     </nav>
   </details>;
 }

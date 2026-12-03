@@ -31,7 +31,3 @@ export const useStays = create<StayState>()(persist((set) => ({
   name: "myroom-stays-v1", storage: createJSONStorage(() => localStorage), skipHydration: true,
   partialize: ({ compared, saved, viewed }) => ({ compared, saved, viewed }),
 }));
-
-export function comparePath(ids: string[]) {
-  return ids.length ? "/compare?homes=" + ids.join(",") : "/compare";
-}

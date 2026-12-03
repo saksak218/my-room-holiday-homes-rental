@@ -1,21 +1,9 @@
-import { Building2, CalendarDays, MapPin, Search, Wallet } from "lucide-react";
+import { Search } from "lucide-react";
 import type { Filters } from "@/lib/catalogue";
 import { dubaiToday } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 
 type Community = { id: string; name: string };
-
-export function SearchForm({ communities }: { communities: Community[] }) {
-  return (
-    <form action="/properties" className="hero-search" aria-label="Find a home">
-      <label><MapPin size={22} /><span>Location<select name="area" defaultValue=""><option value="">All areas</option>{communities.map((area) => <option key={area.id} value={area.id}>{area.name}</option>)}</select></span></label>
-      <label><CalendarDays size={22} /><span>Move-in date<input aria-label="Preferred move-in date" name="moveIn" type="date" min={dubaiToday()} /></span></label>
-      <label><Building2 size={22} /><span>Home type<select name="type" defaultValue=""><option value="">Any home type</option><option value="studio">Studio</option><option value="apartment">Apartment</option></select></span></label>
-      <label><Wallet size={22} /><span>Monthly budget<select name="max" defaultValue=""><option value="">Any budget</option><option value="7000">Up to AED 7,000</option><option value="10000">Up to AED 10,000</option><option value="13000">Up to AED 13,000</option><option value="17000">Up to AED 17,000</option></select></span></label>
-      <Button type="submit"><Search size={19} /> Find my home</Button>
-    </form>
-  );
-}
 
 export function FilterFields({ filters, communities, amenities }: {
   filters: Filters; communities: Community[]; amenities: Community[];

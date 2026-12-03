@@ -1,8 +1,23 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
-import "@fontsource-variable/inter/index.css";
-import "@fontsource/dm-serif-display/latin-400.css";
 import "./globals.css";
+import "./public-design.css";
+
+const manrope = localFont({
+  src: "../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
+  weight: "200 800",
+  variable: "--manrope",
+});
+
+const newsreader = localFont({
+  src: [
+    { path: "../node_modules/@fontsource/newsreader/files/newsreader-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../node_modules/@fontsource/newsreader/files/newsreader-latin-500-italic.woff2", weight: "500", style: "italic" },
+  ],
+  variable: "--newsreader",
+  adjustFontFallback: "Times New Roman",
+});
 
 export const metadata: Metadata = {
   title: { default: "My Room Holiday Homes | Furnished monthly stays in Dubai", template: "%s | My Room Holiday Homes" },
@@ -11,5 +26,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en" className={`${manrope.variable} ${newsreader.variable}`}><body>{children}</body></html>;
 }

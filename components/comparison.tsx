@@ -6,9 +6,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
 import type { HomeSummary } from "@/lib/catalogue";
-import { formatRent } from "@/lib/site";
+import { comparePath, formatRent } from "@/lib/site";
 import { EmptyHomes, photoUrl } from "@/components/home-card";
-import { comparePath, useStays } from "@/components/stay-store";
+import { useStays } from "@/components/stay-store";
 import { Button } from "@/components/ui/button";
 
 const unknown = "To be confirmed";

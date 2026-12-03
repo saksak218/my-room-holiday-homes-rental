@@ -21,12 +21,13 @@ async function seedCatalogue() {
     for (const [index, home] of demoHomes.entries()) {
       const [listing] = await tx.insert(listings).values({
         slug: home.slug, title: home.title, headline: home.headline, description: home.description,
-        communityId: index >= 5 ? "al-khail-towers" : "al-khail-heights", agentId: "rental-team",
+        communityId: home.communityId ?? (index >= 5 ? "al-khail-towers" : "al-khail-heights"), agentId: "rental-team",
         type: home.bedrooms === 0 ? "studio" : "apartment", status: "published",
         bedrooms: home.bedrooms, bathrooms: home.bathrooms, capacity: home.capacity, area: home.area,
         rentFils: home.approximateRent * 100, featured: index < 3,
-        inclusions: index === 3 ? ["Furnishings"] : ["Furnishings", "Wi-Fi", "General maintenance"],
-        exclusions: index === 3 ? [] : ["DEWA (electricity and water)"],
+        representative: true,
+        inclusions: index === 3 || home.communityId ? ["Furnishings"] : ["Furnishings", "Wi-Fi", "General maintenance"],
+        exclusions: index === 3 || home.communityId ? [] : ["DEWA (electricity and water)"],
         separateCharges: [],
       }).onConflictDoNothing().returning({ id: listings.id });
       if (!listing) continue;
@@ -59,9 +60,10 @@ async function seedStaff() {
 }
 
 try {
+  const catalogueOnly = process.argv.includes("--catalogue-only");
   await seedCatalogue();
-  await seedStaff();
-  console.log("Demo catalogue and staff accounts are ready.");
+  if (!catalogueOnly) await seedStaff();
+  console.log(catalogueOnly ? "Demo catalogue is ready." : "Demo catalogue and staff accounts are ready.");
 } finally {
   await closeDatabase();
 }

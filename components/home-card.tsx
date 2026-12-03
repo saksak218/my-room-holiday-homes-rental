@@ -1,6 +1,6 @@
 import { ArrowUpRight, Bath, BedDouble, MapPin, Scaling } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
+import { CardGallery } from "@/components/card-gallery";
 import type { HomeSummary } from "@/lib/catalogue";
 import { formatRent } from "@/lib/site";
 import { CompareButton, SaveButton } from "@/components/stay-controls";
@@ -10,15 +10,14 @@ export function photoUrl(photo: HomeSummary["photos"][number]) {
 }
 
 export function HomeCard({ home }: { home: HomeSummary }) {
-  const photo = home.photos[0];
+  const photos = home.photos.map((photo) => ({
+    src: photoUrl(photo), alt: photo.alt, unoptimized: !photo.source.startsWith("/images/"),
+  }));
   return (
     <article className="home-card">
       <div className="card-media">
-        <Link prefetch={false} href={`/properties/${home.slug}`} aria-label={`View ${home.title}`}>
-          {photo ? <Image src={photoUrl(photo)} alt={photo.alt} fill
-            unoptimized={!photo.source.startsWith("/images/")} sizes="(max-width: 640px) 94vw, (max-width: 900px) 46vw, 380px" /> : <span className="no-photo">Photo pending</span>}
-        </Link>
-        {home.representative && <span className="sample-label">Illustrative listing</span>}
+        <CardGallery photos={photos} href={`/properties/${home.slug}`} title={home.title} />
+        {home.representative && <span className="sample-label">Demo listing</span>}
         <SaveButton id={home.id} floating />
       </div>
       <div className="card-content">
@@ -30,7 +29,8 @@ export function HomeCard({ home }: { home: HomeSummary }) {
           <li><Scaling size={15} /> {home.area.toLocaleString("en-AE")} sq ft</li>
         </ul>
         <div className="card-bottom">
-          <div><span className="currency">AED</span> <strong>{formatRent(home.rentFils)}</strong><span className="period"> / month</span></div>
+          <div><span className="currency">AED</span> <strong>{formatRent(home.rentFils)}</strong><span className="period"> / month</span>
+            {home.representative && <span className="card-rate-note">Illustrative rate</span>}</div>
           <CompareButton id={home.id} />
         </div>
       </div>

@@ -15,10 +15,58 @@ async function signIn(page: Page, role: keyof typeof staffIdentities) {
   await expect(page.getByRole("heading", { name: /Welcome, Demo/ })).toBeVisible();
 }
 
+test("homepage search submits the selected filters and Dubai move-in date", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const search = page.getByRole("form", { name: "Find a home" });
+  const location = search.getByRole("combobox", { name: "Location" });
+  await location.press("Enter");
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.getByRole("option", { name: "Al Khail Heights" }).click();
+  await expect(location).toBeFocused();
+
+  await search.getByRole("combobox", { name: "Home type" }).click();
+  await page.getByRole("option", { name: "Studio" }).click();
+  await search.getByRole("combobox", { name: "Monthly budget" }).click();
+  await page.getByRole("option", { name: "AED 7,000 max" }).click();
+
+  const calendarButton = search.getByRole("button", { name: "Move-in date", exact: true });
+  await calendarButton.press("Enter");
+  const calendar = page.getByRole("dialog", { name: "Choose a move-in date" });
+  await expect(calendar.getByRole("grid")).toBeVisible();
+  await calendar.getByRole("button", { name: /today/i }).click();
+  await expect(calendar).toHaveCount(0);
+  await expect(calendarButton).toBeFocused();
+
+  await calendarButton.press("Enter");
+  await expect(calendar.getByRole("grid")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(calendarButton).toBeFocused();
+  await search.getByRole("button", { name: "Search homes" }).click();
+  await expect(page).toHaveURL(/\/properties\?/);
+  expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({
+    area: "al-khail-heights",
+    moveIn: dubaiToday(),
+    type: "studio",
+    max: "7000",
+  });
+  await expect(page.getByText(/Date matches use sample availability/)).toBeVisible();
+});
+
 test("mobile renters can refine search, save homes and share four comparisons", async ({ page, browser }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Feel at home in Dubai." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Find your place in Dubai." })).toBeVisible();
+  const testimonials = page.getByRole("region", { name: "Guest testimonials" });
+  await expect(testimonials.getByText("Fictional guest quotes for this client demo.")).toBeVisible();
+  await expect(testimonials.locator("blockquote")).toHaveCount(3);
+  await page.getByRole("link", { name: "See a sample comparison" }).click();
+  await expect(page.getByRole("table").locator("thead th")).toHaveCount(3);
+  await page.goBack();
+  await page.getByRole("link", { name: "Read the journal", exact: true }).click();
+  await expect(page.locator(".journal-card")).toHaveCount(6);
+  await page.getByRole("link", { name: "Studio or one-bedroom?", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Studio or one-bedroom?" })).toBeVisible();
   const previousReviewUrl = await page.request.get("/review", { maxRedirects: 0 });
   expect(previousReviewUrl.status()).toBe(307);
   expect(previousReviewUrl.headers().location).toBe("/");
@@ -30,11 +78,21 @@ test("mobile renters can refine search, save homes and share four comparisons", 
   await filters.getByLabel("Home type").selectOption("studio");
   await filters.getByRole("button", { name: "Apply filters" }).click();
   await expect(page).toHaveURL(/type=studio/);
-  await expect(page.getByRole("heading", { name: "2 homes" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "5 homes", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Studios", exact: true })).toHaveAttribute("aria-current", "true");
 
   await page.getByRole("link", { name: "Clear filters" }).click();
   const cards = page.locator(".home-card");
-  await expect(cards).toHaveCount(6);
+  await expect(page.getByRole("heading", { name: "19 homes", exact: true })).toBeVisible();
+  await expect(cards).toHaveCount(9);
+  await page.getByRole("link", { name: "Next", exact: true }).click();
+  await expect(page.getByLabel("Results pages")).toContainText("Page 2 of 3");
+  await page.getByRole("link", { name: "Previous", exact: true }).click();
+  await expect(page.getByLabel("Results pages")).toContainText("Page 1 of 3");
+  await expect(cards.first().getByRole("heading")).toHaveText("Sunlit Furnished Studio");
+  await cards.first().getByRole("button", { name: "Next photo" }).click();
+  await expect(cards.first().getByText("2 / 2")).toBeVisible();
+  await cards.first().getByRole("button", { name: "Previous photo" }).click();
   await cards.first().getByRole("button", { name: "Save home" }).click();
   for (let index = 0; index < 4; index++) await cards.nth(index).getByRole("button", { name: "Compare" }).click();
   await expect(page.getByLabel("Comparison selection")).toContainText("4 of 4");
