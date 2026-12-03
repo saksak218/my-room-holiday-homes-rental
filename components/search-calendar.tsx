@@ -2,15 +2,15 @@
 
 import { DayPicker, TZDate } from "@daypicker/react";
 import "@daypicker/react/style.css";
-import { dubaiDate, dubaiTimeZone } from "@/lib/site";
+import { dubaiDate, dubaiTimeZone, dubaiToday } from "@/lib/site";
 
 function calendarDate(iso: string) {
   const [year, month, day] = iso.split("-").map(Number);
   return TZDate.tz(dubaiTimeZone, year, month - 1, day);
 }
 
-export default function SearchCalendar({ today, value, onSelect }: {
-  today: string;
+export default function SearchCalendar({ today = dubaiToday(), value, onSelect }: {
+  today?: string;
   value: string;
   onSelect: (date: string) => void;
 }) {

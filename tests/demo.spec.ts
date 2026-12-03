@@ -205,13 +205,19 @@ test("managers can create a draft, upload privately, publish and archive", async
   const media = (await photo.getAttribute("src"))!;
   const guest = await browser.newPage({ baseURL: new URL(page.url()).origin });
   expect((await guest.request.get(media)).status()).toBe(404);
+  await guest.goto("/");
+  const featuredTitle = guest.getByRole("heading", { name: title, exact: true });
+  await expect(featuredTitle).toHaveCount(0);
 
+  await page.getByLabel("Show in featured homes").check();
   await chooseOption(page, page, "Publication status", "Published");
   await page.getByRole("button", { name: "Save listing" }).click();
   const publicLink = page.getByRole("link", { name: "View published listing" });
   await expect(publicLink).toBeVisible();
   const property = (await publicLink.getAttribute("href"))!;
   expect((await guest.request.get(media)).status()).toBe(200);
+  await guest.reload();
+  await expect(featuredTitle).toBeVisible();
   await guest.goto(property);
   await expect(guest.getByRole("heading", { name: title })).toBeVisible();
   await expect(guest.locator(".price")).toContainText("6,700");
@@ -222,5 +228,7 @@ test("managers can create a draft, upload privately, publish and archive", async
   expect((await guest.request.get(media)).status()).toBe(404);
   await guest.goto(property);
   await expect(guest.getByRole("heading", { name: "This page is unavailable." })).toBeVisible();
+  await guest.goto("/");
+  await expect(featuredTitle).toHaveCount(0);
   await guest.close();
 });

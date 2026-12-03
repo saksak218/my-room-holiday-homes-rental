@@ -11,9 +11,10 @@ import { Button } from "@/components/ui/button";
 import { database } from "@/db";
 import { homepageHomes } from "@/lib/catalogue";
 import { journal } from "@/lib/editorial";
-import { comparePath, dubaiToday, publicSiteUrl } from "@/lib/site";
+import { comparePath, publicSiteUrl } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: publicSiteUrl } };
+export const revalidate = 300;
 
 const perks = [
   [House, "Fully furnished homes"],
@@ -68,7 +69,7 @@ export default async function HomePage() {
           </div>
         </div>
         <div className="wrap hero-search-wrap">
-          <HeroSearch communities={areas.map(({ id, name }) => ({ id, name }))} today={dubaiToday()} />
+          <HeroSearch communities={areas.map(({ id, name }) => ({ id, name }))} />
         </div>
       </section>
       <div className="wrap perks">{perks.map(([Icon, label]) => <div className="perk" key={label}><Icon size={21} />{label}</div>)}</div>

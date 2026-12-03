@@ -100,12 +100,12 @@ function SelectPicker({ options, initial, name, label, heroIcon, value, onValueC
   );
 }
 
-export function DateField({ defaultValue = "", ...props }: FieldProps & { today: string; placeholder?: string }) {
+export function DateField({ defaultValue = "", ...props }: FieldProps & { today?: string; placeholder?: string }) {
   return <DatePicker key={defaultValue} {...props} defaultValue={defaultValue} />;
 }
 
 function DatePicker({ today, placeholder = "Any date", defaultValue = "", name, label, heroIcon, value, onValueChange, controlRef, onBlur, error }: FieldProps & {
-  today: string; placeholder?: string;
+  today?: string; placeholder?: string;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);

@@ -25,6 +25,8 @@ Apply the SQL migrations and run the seed against the isolated demo database bef
 
 Keep database migration credentials, staff seed passwords and local dotenv files outside the deployed runtime. Open the deployed preview in a fresh browser to verify guest access, then exercise both staff roles and a photo upload before sharing the URL.
 
+The homepage is prerendered using the demo catalogue, so the configured database must be reachable at build time. Saving a listing or adding a photo refreshes the cached homepage.
+
 ## Verification
 
 ```sh
