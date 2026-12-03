@@ -77,7 +77,7 @@
   line-height: .9;
   margin-block: 22px 18px;
 }
-.hero h1 em { color: #ffc394; }
+.hero h1 em { color: #ffc394; font-family: var(--newsreader-italic), var(--display); }
 .hero-intro { max-width: 41ch; color: #f8eee6; font-size: clamp(1rem, 1.45vw, 1.125rem); }
 .hero .hero-browse {
   gap: 16px;

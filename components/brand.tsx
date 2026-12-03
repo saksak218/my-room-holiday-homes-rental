@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export function Brand({ footer = false }: { footer?: boolean }) {
   return (
-    <Link className={footer ? "brand brand-footer" : "brand"} href="/" aria-label="My Room Holiday Homes Rental home">
+    <Link prefetch={false} className={footer ? "brand brand-footer" : "brand"} href="/" aria-label="My Room Holiday Homes Rental home">
       <Image
         className="brand-symbol"
         src="/brand/my-room-symbol.webp"

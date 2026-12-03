@@ -11,11 +11,18 @@ const manrope = localFont({
 });
 
 const newsreader = localFont({
-  src: [
-    { path: "../node_modules/@fontsource/newsreader/files/newsreader-latin-500-normal.woff2", weight: "500", style: "normal" },
-    { path: "../node_modules/@fontsource/newsreader/files/newsreader-latin-500-italic.woff2", weight: "500", style: "italic" },
-  ],
+  src: "../node_modules/@fontsource/newsreader/files/newsreader-latin-500-normal.woff2",
+  weight: "500",
   variable: "--newsreader",
+  adjustFontFallback: "Times New Roman",
+});
+
+const newsreaderItalic = localFont({
+  src: "../node_modules/@fontsource/newsreader/files/newsreader-latin-500-italic.woff2",
+  weight: "500",
+  style: "italic",
+  preload: false,
+  variable: "--newsreader-italic",
   adjustFontFallback: "Times New Roman",
 });
 
@@ -25,5 +32,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en" className={`${manrope.variable} ${newsreader.variable}`}><body>{children}</body></html>;
+  return <html lang="en" className={`${manrope.variable} ${newsreader.variable} ${newsreaderItalic.variable}`}><body>{children}</body></html>;
 }
